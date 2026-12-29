@@ -1,0 +1,199 @@
+{
+  "entities": {
+    "Teacher": {
+      "title": "Teacher",
+      "description": "Teacher profile authenticated via Firebase Auth",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "maxLength": 150 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "photoURL": { "type": "string", "maxLength": 500 },
+        "lastLogin": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Single unique student identity shared across Literasi and Numerasi portals",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "nisn": { "type": "string", "maxLength": 32 },
+        "nis": { "type": "string", "maxLength": 32 },
+        "namaLengkap": { "type": "string", "maxLength": 150 },
+        "namaPanggilan": { "type": "string", "maxLength": 80 },
+        "kelas": { "type": "string", "maxLength": 30 },
+        "fase": { "type": "string", "maxLength": 20 },
+        "semester": { "type": "string", "maxLength": 20 },
+        "tahunAjaran": { "type": "string", "maxLength": 30 },
+        "username": { "type": "string", "maxLength": 64 },
+        "password": { "type": "string", "maxLength": 64 }
+      },
+      "required": ["teacherId", "namaLengkap", "username"]
+    },
+    "Assessment": {
+      "title": "Assessment",
+      "description": "Literasi cognitive assessment session created by a teacher",
+      "type": "object",
+      "properties": {
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 250 },
+        "type": { "type": "string", "maxLength": 40 },
+        "token": { "type": "string", "maxLength": 32 },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["teacherId", "title", "type"]
+    },
+    "AssessmentResponse": {
+      "title": "AssessmentResponse",
+      "description": "Student submission for a Literasi assessment",
+      "type": "object",
+      "properties": {
+        "assessmentId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 128 },
+        "status": { "type": "string", "maxLength": 32 },
+        "submittedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assessmentId", "studentId", "status"]
+    },
+    "NumerasiSession": {
+      "title": "NumerasiSession",
+      "description": "Isolated arithmetic practice session record linked to the unique student identity",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "studentNisn": { "type": "string", "maxLength": 32 },
+        "studentClass": { "type": "string", "maxLength": 30 },
+        "operation": {
+          "type": "string",
+          "enum": ["penjumlahan", "pengurangan", "perkalian", "pembagian", "campuran"]
+        },
+        "level": {
+          "type": "string",
+          "enum": ["dasar", "menengah", "mahir"]
+        },
+        "inputMode": {
+          "type": "string",
+          "enum": ["ketik", "pilihan_ganda"]
+        },
+        "totalQuestions": { "type": "number" },
+        "answeredCount": { "type": "number" },
+        "correctCount": { "type": "number" },
+        "wrongCount": { "type": "number" },
+        "score": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "durationSeconds": { "type": "number" },
+        "timeLimitSeconds": { "type": "number" },
+        "timedOut": { "type": "boolean" },
+        "avgTimePerQuestion": { "type": "number" },
+        "bestStreak": { "type": "number" },
+        "consistencyScore": { "type": "number" },
+        "recommendedNextLevel": {
+          "type": "string",
+          "enum": ["dasar", "menengah", "mahir"]
+        },
+        "levelTransition": {
+          "type": "string",
+          "enum": ["up", "down", "stay"]
+        },
+        "details": { "type": "array" },
+        "completedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "studentId",
+        "teacherId",
+        "studentName",
+        "operation",
+        "level",
+        "totalQuestions",
+        "correctCount",
+        "wrongCount",
+        "score",
+        "accuracy",
+        "durationSeconds",
+        "completedAt"
+      ]
+    },
+    "LatihanMandiriSubmission": {
+      "title": "LatihanMandiriSubmission",
+      "description": "Self-directed student literacy practice record (Membaca & Menjawab or Menulis Bebas) without token, accessible to student and teacher",
+      "type": "object",
+      "properties": {
+        "studentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "studentName": { "type": "string", "maxLength": 150 },
+        "studentNisn": { "type": "string", "maxLength": 32 },
+        "studentClass": { "type": "string", "maxLength": 30 },
+        "activityType": {
+          "type": "string",
+          "enum": ["reading_mandiri", "writing_mandiri"]
+        },
+        "topic": { "type": "string", "maxLength": 200 },
+        "title": { "type": "string", "maxLength": 250 },
+        "content": { "type": "object" },
+        "answers": { "type": "object" },
+        "k1Summary": { "type": "object" },
+        "analysis": { "type": "object" },
+        "score": { "type": "number" },
+        "dateKey": { "type": "string", "maxLength": 16 },
+        "monthKey": { "type": "string", "maxLength": 10 },
+        "submittedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": [
+        "studentId",
+        "teacherId",
+        "studentName",
+        "activityType",
+        "topic",
+        "title",
+        "submittedAt"
+      ]
+    },
+    "AssessmentMedia": {
+      "title": "AssessmentMedia",
+      "description": "Isolated illustration image payload for a Literasi assessment so listing assessments never bills image bytes",
+      "type": "object",
+      "properties": {
+        "assessmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "teacherId": { "type": "string", "maxLength": 128 },
+        "imageUrl": { "type": "string", "maxLength": 350000 },
+        "caption": { "type": "string", "maxLength": 200 },
+        "alt": { "type": "string", "maxLength": 250 },
+        "updatedAt": { "type": "string", "format": "date-time", "maxLength": 64 }
+      },
+      "required": ["assessmentId", "teacherId", "imageUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/teachers/{teacherId}": {
+      "schema": { "$ref": "#/entities/Teacher" },
+      "description": "Teacher profiles indexed by Firebase Auth UID"
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Single canonical student identity directory shared across Literasi and Numerasi"
+    },
+    "/assessments/{assessmentId}": {
+      "schema": { "$ref": "#/entities/Assessment" },
+      "description": "Literasi assessment items and sessions"
+    },
+    "/assessment_media/{assessmentId}": {
+      "schema": { "$ref": "#/entities/AssessmentMedia" },
+      "description": "Dedicated illustration media per assessment, fetched only on active reading views"
+    },
+    "/assessment_responses/{responseId}": {
+      "schema": { "$ref": "#/entities/AssessmentResponse" },
+      "description": "Student responses and AI analysis for Literasi assessments"
+    },
+    "/numerasi_sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/NumerasiSession" },
+      "description": "Dedicated Numerasi arithmetic practice results and progress history"
+    },
+    "/latihan_mandiri_submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/LatihanMandiriSubmission" },
+      "description": "Student self-practice literacy records (Membaca & Menjawab and Menulis Bebas) without token"
+    }
+  }
+}

@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidNumerasiSession(data) {
+      return data.keys().hasAll([
+          'studentId',
+          'teacherId',
+          'studentName',
+          'operation',
+          'level',
+          'totalQuestions',
+          'correctCount',
+          'wrongCount',
+          'score',
+          'accuracy',
+          'durationSeconds',
+          'completedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId',
+          'teacherId',
+          'studentName',
+          'studentNisn',
+          'studentClass',
+          'operation',
+          'level',
+          'inputMode',
+          'totalQuestions',
+          'answeredCount',
+          'correctCount',
+          'wrongCount',
+          'score',
+          'accuracy',
+          'durationSeconds',
+          'timeLimitSeconds',
+          'timedOut',
+          'avgTimePerQuestion',
+          'bestStreak',
+          'consistencyScore',
+          'recommendedNextLevel',
+          'levelTransition',
+          'details',
+          'completedAt'
+        ])
+        && isValidId(data.studentId)
+        && data.teacherId is string && data.teacherId.size() <= 128
+        && data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 150
+        && (!('studentNisn' in data) || (data.studentNisn is string && data.studentNisn.size() <= 32))
+        && (!('studentClass' in data) || (data.studentClass is string && data.studentClass.size() <= 30))
+        && data.operation in ['penjumlahan', 'pengurangan', 'perkalian', 'pembagian', 'campuran']
+        && data.level in ['dasar', 'menengah', 'mahir']
+        && (!('inputMode' in data) || data.inputMode in ['ketik', 'pilihan_ganda'])
+        && data.totalQuestions is number && data.totalQuestions >= 1 && data.totalQuestions <= 50
+        && (!('answeredCount' in data) || (data.answeredCount is number && data.answeredCount >= 0 && data.answeredCount <= data.totalQuestions))
+        && data.correctCount is number && data.correctCount >= 0 && data.correctCount <= data.totalQuestions
+        && data.wrongCount is number && data.wrongCount >= 0 && data.wrongCount <= data.totalQuestions
+        && data.score is number && data.score >= 0 && data.score <= 100
+        && data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100
+        && data.durationSeconds is number && data.durationSeconds >= 0 && data.durationSeconds <= 7200
+        && (!('timeLimitSeconds' in data) || (data.timeLimitSeconds is number && data.timeLimitSeconds >= 10 && data.timeLimitSeconds <= 600))
+        && (!('timedOut' in data) || data.timedOut is bool)
+        && (!('avgTimePerQuestion' in data) || (data.avgTimePerQuestion is number && data.avgTimePerQuestion >= 0))
+        && (!('bestStreak' in data) || (data.bestStreak is number && data.bestStreak >= 0 && data.bestStreak <= 50))
+        && (!('consistencyScore' in data) || (data.consistencyScore is number && data.consistencyScore >= 0 && data.consistencyScore <= 100))
+        && (!('recommendedNextLevel' in data) || data.recommendedNextLevel in ['dasar', 'menengah', 'mahir'])
+        && (!('levelTransition' in data) || data.levelTransition in ['up', 'down', 'stay'])
+        && (!('details' in data) || (data.details is list && data.details.size() <= 50))
+        && data.completedAt is string && data.completedAt.size() > 0 && data.completedAt.size() <= 64;
+    }
+
+    function isValidLatihanMandiriSubmission(data) {
+      return data.keys().hasAll([
+          'studentId',
+          'teacherId',
+          'studentName',
+          'activityType',
+          'topic',
+          'title',
+          'submittedAt'
+        ])
+        && data.keys().hasOnly([
+          'studentId',
+          'teacherId',
+          'studentName',
+          'studentNisn',
+          'studentClass',
+          'activityType',
+          'topic',
+          'title',
+          'content',
+          'answers',
+          'k1Summary',
+          'analysis',
+          'score',
+          'dateKey',
+          'monthKey',
+          'submittedAt'
+        ])
+        && isValidId(data.studentId)
+        && data.teacherId is string && data.teacherId.size() <= 128
+        && data.studentName is string && data.studentName.size() > 0 && data.studentName.size() <= 150
+        && (!('studentNisn' in data) || (data.studentNisn is string && data.studentNisn.size() <= 32))
+        && (!('studentClass' in data) || (data.studentClass is string && data.studentClass.size() <= 30))
+        && data.activityType in ['reading_mandiri', 'writing_mandiri']
+        && data.topic is string && data.topic.size() > 0 && data.topic.size() <= 200
+        && data.title is string && data.title.size() > 0 && data.title.size() <= 250
+        && (!('content' in data) || data.content is map)
+        && (!('answers' in data) || data.answers is map)
+        && (!('k1Summary' in data) || data.k1Summary is map)
+        && (!('analysis' in data) || data.analysis is map || data.analysis == null)
+        && (!('score' in data) || (data.score is number && data.score >= 0 && data.score <= 10) || data.score == null)
+        && (!('dateKey' in data) || (data.dateKey is string && data.dateKey.size() <= 16))
+        && (!('monthKey' in data) || (data.monthKey is string && data.monthKey.size() <= 10))
+        && data.submittedAt is string && data.submittedAt.size() > 0 && data.submittedAt.size() <= 64;
+    }
+
+    function isValidAssessmentMedia(data) {
+      return data.keys().hasAll([
+          'assessmentId',
+          'teacherId',
+          'imageUrl',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'assessmentId',
+          'teacherId',
+          'imageUrl',
+          'caption',
+          'alt',
+          'updatedAt'
+        ])
+        && isValidId(data.assessmentId)
+        && data.teacherId is string && data.teacherId == request.auth.uid && data.teacherId.size() <= 128
+        && data.imageUrl is string && data.imageUrl.size() > 0 && data.imageUrl.size() <= 350000
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 200))
+        && (!('alt' in data) || (data.alt is string && data.alt.size() <= 250))
+        && data.updatedAt is string && data.updatedAt.size() > 0 && data.updatedAt.size() <= 64;
+    }
+
+    match /teachers/{teacherId} {
+      allow read, write: if request.auth != null && request.auth.uid == teacherId;
+    }
+    match /students/{studentId} {
+      allow read, write: if true;
+    }
+    match /assessments/{assessmentId} {
+      allow read, write: if true;
+    }
+    match /assessment_media/{assessmentId} {
+      allow get: if isValidId(assessmentId);
+      allow list: if false;
+      allow create: if request.auth != null
+        && isValidId(assessmentId)
+        && request.resource.data.assessmentId == assessmentId
+        && isValidAssessmentMedia(request.resource.data);
+      allow update: if request.auth != null
+        && isValidId(assessmentId)
+        && resource.data.teacherId == request.auth.uid
+        && request.resource.data.assessmentId == assessmentId
+        && request.resource.data.teacherId == resource.data.teacherId
+        && isValidAssessmentMedia(request.resource.data);
+      allow delete: if request.auth != null
+        && isValidId(assessmentId)
+        && resource.data.teacherId == request.auth.uid;
+    }
+    match /assessment_responses/{responseId} {
+      allow read, write: if true;
+    }
+    match /numerasi_sessions/{sessionId} {
+      allow list: if true;
+      allow get: if isValidId(sessionId);
+      allow create: if isValidId(sessionId) && isValidNumerasiSession(request.resource.data);
+      allow delete: if isValidId(sessionId) && request.auth != null && resource.data.teacherId == request.auth.uid;
+      allow update: if false;
+    }
+    match /latihan_mandiri_submissions/{submissionId} {
+      allow list: if true;
+      allow get: if isValidId(submissionId);
+      allow create: if isValidId(submissionId) && isValidLatihanMandiriSubmission(request.resource.data);
+      allow update: if isValidId(submissionId)
+        && isValidLatihanMandiriSubmission(request.resource.data)
+        && request.resource.data.studentId == resource.data.studentId
+        && request.resource.data.submittedAt == resource.data.submittedAt
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['analysis', 'score', 'k1Summary']);
+      allow delete: if isValidId(submissionId) && request.auth != null && resource.data.teacherId == request.auth.uid;
+    }
+  }
+}
